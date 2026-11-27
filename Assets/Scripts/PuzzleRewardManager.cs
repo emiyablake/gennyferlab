@@ -4,7 +4,11 @@ public class PuzzleRewardManager : MonoBehaviour
 {
     void Start()
     {
-        if (GameManager.Instance == null || GameManager.Instance.resultadoPendente == null)
+        // Nota: Unity serializa classes [Serializable] como instâncias "vazias",
+        // então resultadoPendente pode não ser null — validamos pelo puzzleId.
+        if (GameManager.Instance == null
+            || GameManager.Instance.resultadoPendente == null
+            || string.IsNullOrEmpty(GameManager.Instance.resultadoPendente.puzzleId))
             return;
 
         PuzzleResult resultado = GameManager.Instance.resultadoPendente;

@@ -95,13 +95,22 @@ public class InventoryController : MonoBehaviour
         }
         uiSlots.Clear();
 
+        // Layout manual: o Slot.prefab tem sizeDelta 0x0, então definimos
+        // tamanho e posição aqui (uma linha horizontal de slots de 64x64)
         for (int i = 0; i < slotCount; i++)
         {
             GameObject slotGO = Instantiate(slotPrefab, inventoryPanel.transform);
+            RectTransform rt = slotGO.GetComponent<RectTransform>();
+            rt.sizeDelta = new Vector2(64f, 64f);
+            rt.anchoredPosition = new Vector2((i - (slotCount - 1) / 2f) * 80f, 0f);
             uiSlots.Add(slotGO.GetComponent<Slot>());
         }
 
-        if (itemDictionary == null) return;
+        if (itemDictionary == null)
+        {
+            Debug.LogWarning("RefreshUI sem ItemDictionary — itens não renderizados.");
+            return;
+        }
 
         foreach (InventorySaveData data in Data)
         {
@@ -112,9 +121,16 @@ public class InventoryController : MonoBehaviour
             if (itemPrefab != null)
             {
                 GameObject item = Instantiate(itemPrefab, slot.transform);
-                item.GetComponent<RectTransform>().anchoredPosition = Vector2.zero;
+                // Estica o item para preencher o slot
+                RectTransform irt = item.GetComponent<RectTransform>();
+                irt.anchorMin = Vector2.zero;
+                irt.anchorMax = Vector2.one;
+                irt.offsetMin = new Vector2(6f, 6f);
+                irt.offsetMax = new Vector2(-6f, -6f);
                 slot.currentItem = item;
             }
         }
+
+        Debug.Log($"Inventário atualizado: {uiSlots.Count} slots, {Data.Count} itens.");
     }
 }

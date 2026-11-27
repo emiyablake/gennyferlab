@@ -44,6 +44,8 @@ public class SaveController : MonoBehaviour
                 .FindAll(d => d.itemID > 0);
             GameManager.Instance.puzzlesConcluidos = saveData.puzzlesConcluidos ?? new List<string>();
 
+            Debug.Log($"[Save] Jogo carregado: {GameManager.Instance.inventoryData.Count} itens, posição {saveData.playerPosition}.");
+
             InventoryController.instance?.RefreshUI();
         }
         else

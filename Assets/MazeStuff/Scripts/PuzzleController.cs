@@ -20,10 +20,11 @@ public class PuzzleController : MonoBehaviour
     {
         if (MazeGen.completPuzzle)
         {
-            if (!resultadoRegistrado && GameManager.Instance != null
-                && !GameManager.Instance.puzzlesConcluidos.Contains(puzzleId))
+            if (!resultadoRegistrado && GameManager.Instance != null)
             {
-                // Registra o resultado para a MainScene aplicar a recompensa
+                // Registra o resultado para a MainScene aplicar a recompensa.
+                // Sempre registra (mesmo rejogando) — o PuzzleRewardManager
+                // decide se dá item novo ou só atualiza métricas futuras.
                 GameManager.Instance.resultadoPendente = new PuzzleResult
                 {
                     puzzleId = puzzleId,

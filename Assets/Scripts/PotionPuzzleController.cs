@@ -147,9 +147,10 @@ public class PotionPuzzleController : MonoBehaviour
     {
         rodando = false;
 
-        if (!resultadoRegistrado && GameManager.Instance != null
-            && !GameManager.Instance.puzzlesConcluidos.Contains(puzzleId))
+        if (!resultadoRegistrado && GameManager.Instance != null)
         {
+            // Sempre registra (mesmo rejogando) — o PuzzleRewardManager decide
+            // se dá item novo ou só atualiza métricas no sistema de qualidade.
             GameManager.Instance.resultadoPendente = new PuzzleResult
             {
                 puzzleId = puzzleId,

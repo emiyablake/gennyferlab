@@ -5,28 +5,36 @@ public class MenuController : MonoBehaviour
 {
     public static MenuController instance;
     public GameObject menuCanvas;
-    
-    void Start()
-    {
-        menuCanvas.SetActive(false);
-    }
+    private InputAction toggleMenuAction;
 
     void Awake()
     {
         if (instance == null)
         {
             instance = this;
-            DontDestroyOnLoad(gameObject); 
+            DontDestroyOnLoad(gameObject);
         }
         else
         {
-            Destroy(gameObject); 
+            Destroy(gameObject);
+            return;
         }
+
+        toggleMenuAction = InputSystem.actions.FindAction("Player/ToggleMenu");
+        if (toggleMenuAction == null)
+        {
+            Debug.LogError("Action 'Player/ToggleMenu' não encontrada no Input Actions!");
+        }
+    }
+
+    void Start()
+    {
+        menuCanvas.SetActive(false);
     }
 
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Tab))
+        if (toggleMenuAction != null && toggleMenuAction.WasPressedThisFrame())
         {
             menuCanvas.SetActive(!menuCanvas.activeSelf);
         }

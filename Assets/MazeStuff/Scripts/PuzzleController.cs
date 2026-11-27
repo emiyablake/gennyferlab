@@ -26,6 +26,12 @@ public class PuzzleController : MonoBehaviour
 
     public void BackMainScene()
     {
-        SceneManager.LoadScene("MainScene");
+        // Volta para a cena que originou o minigame (fallback: MainScene)
+        string cenaDestino = "MainScene";
+        if (GameManager.Instance != null && !string.IsNullOrEmpty(GameManager.Instance.nomeCenaAnterior))
+        {
+            cenaDestino = GameManager.Instance.nomeCenaAnterior;
+        }
+        SceneManager.LoadScene(cenaDestino);
     }
 }

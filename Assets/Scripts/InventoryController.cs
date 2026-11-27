@@ -14,19 +14,13 @@ public class InventoryController : MonoBehaviour
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
-    {   
-        
+    {
         itemDictionary = Object.FindFirstObjectByType<ItemDictionary>();
 
         if (itemDictionary == null)
         {
-            itemDictionary = Object.FindFirstObjectByType<ItemDictionary>();
-            if (itemDictionary == null)
-            {
-            Debug.LogError("IemDictionary não encontrado em cena!");
-            }  
-        }    
-
+            Debug.LogError("ItemDictionary não encontrado em cena!");
+        }
     }
 
     void Awake()

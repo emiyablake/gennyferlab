@@ -12,6 +12,10 @@ public class InventoryController : MonoBehaviour
 
     private ItemDictionary itemDictionary;
 
+    // Slots criados por este controller — evita GetChild(), que pode
+    // capturar slots antigos aguardando o Destroy() no fim do frame
+    private readonly List<Slot> uiSlots = new List<Slot>();
+
     // Os dados do inventário vivem no GameManager (estado persistente).
     // Este controller é apenas a visualização em UI, reconstruída a cada cena.
     private List<InventorySaveData> Data => GameManager.Instance.inventoryData;
@@ -89,19 +93,21 @@ public class InventoryController : MonoBehaviour
         {
             Destroy(child.gameObject);
         }
+        uiSlots.Clear();
 
         for (int i = 0; i < slotCount; i++)
         {
-            Instantiate(slotPrefab, inventoryPanel.transform);
+            GameObject slotGO = Instantiate(slotPrefab, inventoryPanel.transform);
+            uiSlots.Add(slotGO.GetComponent<Slot>());
         }
 
         if (itemDictionary == null) return;
 
         foreach (InventorySaveData data in Data)
         {
-            if (data.slotIndex < 0 || data.slotIndex >= slotCount) continue;
+            if (data.slotIndex < 0 || data.slotIndex >= uiSlots.Count) continue;
 
-            Slot slot = inventoryPanel.transform.GetChild(data.slotIndex).GetComponent<Slot>();
+            Slot slot = uiSlots[data.slotIndex];
             GameObject itemPrefab = itemDictionary.GetItemPrefabs(data.itemID);
             if (itemPrefab != null)
             {

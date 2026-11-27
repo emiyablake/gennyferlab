@@ -38,10 +38,10 @@ public class InteractObject : MonoBehaviour
         if (jogadorPerto && interactAction != null && interactAction.WasPressedThisFrame())
         {
             // Salva o nome da cena atual
-            GameManager.Instance.nomeCenaAnterior = SceneManager.GetActiveScene().name;
+            GameManager.nomeCenaAnterior = SceneManager.GetActiveScene().name;
 
             // Salva qual minigame está sendo iniciado (opcional)
-            GameManager.Instance.minigameAtual = nomeCenaMinigame;
+            GameManager.minigameAtual = nomeCenaMinigame;
 
             // Vai para o minigame
             SceneManager.LoadScene(nomeCenaMinigame);

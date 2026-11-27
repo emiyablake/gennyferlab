@@ -10,28 +10,16 @@ public class PuzzleResult
     public float precisao;       // reservado: sistema de qualidade (futuro)
 }
 
+// Estado global do jogo em campos ESTÁTICOS: sobrevivem à troca de cenas
+// sem DontDestroyOnLoad. (O DDOL arrastava o GameController inteiro — junto
+// com InventoryController e SaveController — criando referências mortas
+// para objetos da cena descarregada.)
 public class GameManager : MonoBehaviour
 {
-    public static GameManager Instance;
+    public static string nomeCenaAnterior;
+    public static string minigameAtual;
 
-    public string nomeCenaAnterior;
-    public string minigameAtual;
-
-    [Header("Estado global do jogo")]
-    public List<InventorySaveData> inventoryData = new List<InventorySaveData>();
-    public List<string> puzzlesConcluidos = new List<string>();
-    public PuzzleResult resultadoPendente;
-
-    void Awake()
-    {
-        if (Instance == null)
-        {
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
-        }
-        else
-        {
-            Destroy(gameObject); // Evita duplicação
-        }
-    }
+    public static List<InventorySaveData> inventoryData = new List<InventorySaveData>();
+    public static List<string> puzzlesConcluidos = new List<string>();
+    public static PuzzleResult resultadoPendente;
 }

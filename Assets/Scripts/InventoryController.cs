@@ -16,9 +16,9 @@ public class InventoryController : MonoBehaviour
     // capturar slots antigos aguardando o Destroy() no fim do frame
     private readonly List<Slot> uiSlots = new List<Slot>();
 
-    // Os dados do inventário vivem no GameManager (estado persistente).
+    // Os dados do inventário vivem no GameManager (estado estático persistente).
     // Este controller é apenas a visualização em UI, reconstruída a cada cena.
-    private List<InventorySaveData> Data => GameManager.Instance.inventoryData;
+    private List<InventorySaveData> Data => GameManager.inventoryData;
 
     void Awake()
     {
@@ -50,7 +50,7 @@ public class InventoryController : MonoBehaviour
 
     public void SetInventoryItems(List<InventorySaveData> inventorySaveData)
     {
-        GameManager.Instance.inventoryData = inventorySaveData ?? new List<InventorySaveData>();
+        GameManager.inventoryData = inventorySaveData ?? new List<InventorySaveData>();
         RefreshUI();
     }
 

@@ -113,9 +113,9 @@ public class PotionPuzzleController : MonoBehaviour
     public void BackMainScene()
     {
         string cenaDestino = "MainScene";
-        if (GameManager.Instance != null && !string.IsNullOrEmpty(GameManager.Instance.nomeCenaAnterior))
+        if (!string.IsNullOrEmpty(GameManager.nomeCenaAnterior))
         {
-            cenaDestino = GameManager.Instance.nomeCenaAnterior;
+            cenaDestino = GameManager.nomeCenaAnterior;
         }
         SceneManager.LoadScene(cenaDestino);
     }
@@ -147,11 +147,11 @@ public class PotionPuzzleController : MonoBehaviour
     {
         rodando = false;
 
-        if (!resultadoRegistrado && GameManager.Instance != null)
+        if (!resultadoRegistrado)
         {
             // Sempre registra (mesmo rejogando) — o PuzzleRewardManager decide
             // se dá item novo ou só atualiza métricas no sistema de qualidade.
-            GameManager.Instance.resultadoPendente = new PuzzleResult
+            GameManager.resultadoPendente = new PuzzleResult
             {
                 puzzleId = puzzleId,
                 rewardItemID = rewardItemID,

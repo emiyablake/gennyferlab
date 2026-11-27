@@ -20,12 +20,12 @@ public class PuzzleController : MonoBehaviour
     {
         if (MazeGen.completPuzzle)
         {
-            if (!resultadoRegistrado && GameManager.Instance != null)
+            if (!resultadoRegistrado)
             {
                 // Registra o resultado para a MainScene aplicar a recompensa.
                 // Sempre registra (mesmo rejogando) — o PuzzleRewardManager
                 // decide se dá item novo ou só atualiza métricas futuras.
-                GameManager.Instance.resultadoPendente = new PuzzleResult
+                GameManager.resultadoPendente = new PuzzleResult
                 {
                     puzzleId = puzzleId,
                     rewardItemID = rewardItemID
@@ -41,9 +41,9 @@ public class PuzzleController : MonoBehaviour
     {
         // Volta para a cena que originou o minigame (fallback: MainScene)
         string cenaDestino = "MainScene";
-        if (GameManager.Instance != null && !string.IsNullOrEmpty(GameManager.Instance.nomeCenaAnterior))
+        if (!string.IsNullOrEmpty(GameManager.nomeCenaAnterior))
         {
-            cenaDestino = GameManager.Instance.nomeCenaAnterior;
+            cenaDestino = GameManager.nomeCenaAnterior;
         }
         SceneManager.LoadScene(cenaDestino);
     }

@@ -6,11 +6,28 @@ public class SaveController : MonoBehaviour
 {
     private string saveLocation;
 
+    public static string SaveLocation =>
+        Path.Combine(Application.persistentDataPath, "saveData.json");
+
+    public static bool HasSave()
+    {
+        return File.Exists(SaveLocation);
+    }
+
+    public static void DeleteSave()
+    {
+        if (File.Exists(SaveLocation))
+        {
+            File.Delete(SaveLocation);
+            Debug.Log("[Save] Save deletado (novo jogo).");
+        }
+    }
+
     void Awake()
     {
         // Inicializa no Awake: garante que saveLocation existe antes de
         // qualquer Start() de outros scripts (ex: autosave do PuzzleRewardManager)
-        saveLocation = Path.Combine(Application.persistentDataPath, "saveData.json");
+        saveLocation = SaveLocation;
     }
 
     void Start()

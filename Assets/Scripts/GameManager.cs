@@ -22,4 +22,14 @@ public class GameManager : MonoBehaviour
     public static List<InventorySaveData> inventoryData = new List<InventorySaveData>();
     public static List<string> puzzlesConcluidos = new List<string>();
     public static PuzzleResult resultadoPendente;
+
+    // Zera todo o progresso em memória (usado ao iniciar um Novo Jogo)
+    public static void ResetState()
+    {
+        nomeCenaAnterior = null;
+        minigameAtual = null;
+        inventoryData = new List<InventorySaveData>();
+        puzzlesConcluidos = new List<string>();
+        resultadoPendente = null;
+    }
 }

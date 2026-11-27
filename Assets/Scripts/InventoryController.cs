@@ -46,6 +46,12 @@ public class InventoryController : MonoBehaviour
     // Adiciona um item no primeiro slot livre. Retorna false se o inventário estiver cheio.
     public bool AddItem(int itemID)
     {
+        if (itemID <= 0)
+        {
+            Debug.LogError($"AddItem chamado com itemID inválido ({itemID}). Verifique o rewardItemID no Inspector do puzzle.");
+            return false;
+        }
+
         int freeSlot = FindFreeSlot();
         if (freeSlot < 0)
         {

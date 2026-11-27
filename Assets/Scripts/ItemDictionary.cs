@@ -29,8 +29,6 @@ public class ItemDictionary : MonoBehaviour
 
             itemDictionary[item.ID] = item.gameObject;
         }
-
-        DontDestroyOnLoad(gameObject);
     }
 
     public GameObject GetItemPrefabs(int itemID)

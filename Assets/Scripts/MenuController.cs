@@ -9,16 +9,8 @@ public class MenuController : MonoBehaviour
 
     void Awake()
     {
-        if (instance == null)
-        {
-            instance = this;
-            DontDestroyOnLoad(gameObject);
-        }
-        else
-        {
-            Destroy(gameObject);
-            return;
-        }
+        // Singleton por cena: sem DontDestroyOnLoad, pois menuCanvas é um objeto da cena
+        instance = this;
 
         toggleMenuAction = InputSystem.actions.FindAction("Player/ToggleMenu");
         if (toggleMenuAction == null)

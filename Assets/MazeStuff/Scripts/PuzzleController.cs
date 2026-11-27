@@ -1,25 +1,37 @@
 using UnityEngine;
-using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 
 public class PuzzleController : MonoBehaviour
 {
-    
     public GameObject itemCardUI;
-    //public Button collectItem;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    [Header("Recompensa")]
+    public string puzzleId = "PuzzleMaze";
+    public int rewardItemID = 1;
+
+    private bool resultadoRegistrado = false;
+
     void Start()
     {
         itemCardUI.SetActive(false);
-        //collectItem.onClick.AddListener(ColetarItem);
     }
 
-    // Update is called once per frame
     void Update()
     {
         if (MazeGen.completPuzzle)
         {
+            if (!resultadoRegistrado && GameManager.Instance != null
+                && !GameManager.Instance.puzzlesConcluidos.Contains(puzzleId))
+            {
+                // Registra o resultado para a MainScene aplicar a recompensa
+                GameManager.Instance.resultadoPendente = new PuzzleResult
+                {
+                    puzzleId = puzzleId,
+                    rewardItemID = rewardItemID
+                };
+                resultadoRegistrado = true;
+            }
+
             itemCardUI.SetActive(true);
         }
     }

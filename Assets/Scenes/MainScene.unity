@@ -5045,9 +5045,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f5f4a471a7757da42a6d624cfb3da48f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  inventoryController: {fileID: 1055023474}
-  itemDictionary: {fileID: 1233335279}
-  rewardItemID: 1
 --- !u!4 &1651025159
 Transform:
   m_ObjectHideFlags: 0

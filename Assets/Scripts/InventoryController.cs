@@ -1,89 +1,108 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class InventoryController : MonoBehaviour
 {
     public static InventoryController instance;
-    private ItemDictionary itemDictionary;
+
+    [Header("Referências de UI (desta cena)")]
     public GameObject inventoryPanel;
     public GameObject slotPrefab;
     public int slotCount;
-    public GameObject[] itemPrefabs;
-    
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    private ItemDictionary itemDictionary;
+
+    // Os dados do inventário vivem no GameManager (estado persistente).
+    // Este controller é apenas a visualização em UI, reconstruída a cada cena.
+    private List<InventorySaveData> Data => GameManager.Instance.inventoryData;
+
+    void Awake()
+    {
+        instance = this;
+    }
+
     void Start()
     {
         itemDictionary = Object.FindFirstObjectByType<ItemDictionary>();
-
         if (itemDictionary == null)
         {
             Debug.LogError("ItemDictionary não encontrado em cena!");
         }
+
+        RefreshUI();
     }
 
-    void Awake()
+    public List<InventorySaveData> GetInventoryItems()
     {
-        Debug.Log("InventoryController inicializado em cena: " + SceneManager.GetActiveScene().name);
-        if (instance == null)
-        {
-            instance = this;
-            DontDestroyOnLoad(gameObject);
-        }
-        else
-        {
-            Debug.Log("Destruindo clone do InventoryController.");
-            Destroy(gameObject);
-        }
-    }
-
-    public List<InventorySaveData> GetIventoryItems()
-    {
-        List<InventorySaveData> invData = new List<InventorySaveData>();
-        
-        foreach (Transform slotTransform in inventoryPanel.transform)
-        {
-            Slot slot = slotTransform.GetComponent<Slot>();
-            if (slot.currentItem != null)
-            {
-                Item item = slot.currentItem.GetComponent<Item>();
-                invData.Add(new InventorySaveData { itemID = item.ID,
-                slotIndex = slotTransform.GetSiblingIndex() });
-
-            }
-        }
-        return invData;
+        return Data;
     }
 
     public void SetInventoryItems(List<InventorySaveData> inventorySaveData)
     {
-        //Clear inventory panel - avoid duplicates
+        GameManager.Instance.inventoryData = inventorySaveData ?? new List<InventorySaveData>();
+        RefreshUI();
+    }
+
+    // Adiciona um item no primeiro slot livre. Retorna false se o inventário estiver cheio.
+    public bool AddItem(int itemID)
+    {
+        int freeSlot = FindFreeSlot();
+        if (freeSlot < 0)
+        {
+            Debug.LogWarning("Inventário cheio! Item não coletado.");
+            return false;
+        }
+
+        Data.Add(new InventorySaveData { itemID = itemID, slotIndex = freeSlot });
+        RefreshUI();
+        return true;
+    }
+
+    private int FindFreeSlot()
+    {
+        for (int i = 0; i < slotCount; i++)
+        {
+            bool ocupado = false;
+            foreach (InventorySaveData d in Data)
+            {
+                if (d.slotIndex == i)
+                {
+                    ocupado = true;
+                    break;
+                }
+            }
+            if (!ocupado) return i;
+        }
+        return -1;
+    }
+
+    // Reconstrói os slots da UI a partir dos dados atuais
+    public void RefreshUI()
+    {
         foreach (Transform child in inventoryPanel.transform)
         {
             Destroy(child.gameObject);
         }
 
-        //Create new slots
         for (int i = 0; i < slotCount; i++)
         {
             Instantiate(slotPrefab, inventoryPanel.transform);
         }
 
-        //Populate slots with saved items
-        foreach (InventorySaveData data in inventorySaveData)
+        if (itemDictionary == null) return;
+
+        foreach (InventorySaveData data in Data)
         {
-            if (data.slotIndex < slotCount)
+            if (data.slotIndex < 0 || data.slotIndex >= slotCount) continue;
+
+            Slot slot = inventoryPanel.transform.GetChild(data.slotIndex).GetComponent<Slot>();
+            GameObject itemPrefab = itemDictionary.GetItemPrefabs(data.itemID);
+            if (itemPrefab != null)
             {
-                Slot slot = inventoryPanel.transform.GetChild(data.slotIndex).GetComponent<Slot>();
-                GameObject itemPrefab = itemDictionary.GetItemPrefabs(data.itemID);
-                if (itemPrefab != null)
-                {
-                    GameObject item = Instantiate(itemPrefab, slot.transform);
-                    item.GetComponent<RectTransform>().anchoredPosition = Vector2.zero;
-                    slot.currentItem = item;
-                }
+                GameObject item = Instantiate(itemPrefab, slot.transform);
+                item.GetComponent<RectTransform>().anchoredPosition = Vector2.zero;
+                slot.currentItem = item;
             }
         }
-    }    
+    }
 }

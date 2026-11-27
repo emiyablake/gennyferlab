@@ -493,6 +493,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   itemCardUI: {fileID: 130996446}
+  puzzleId: PuzzleMaze
+  rewardItemID: 1
 --- !u!4 &579420206
 Transform:
   m_ObjectHideFlags: 0

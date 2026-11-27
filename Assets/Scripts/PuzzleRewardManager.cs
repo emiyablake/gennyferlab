@@ -1,52 +1,33 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
+
 public class PuzzleRewardManager : MonoBehaviour
 {
-    public InventoryController inventoryController;
-    public ItemDictionary itemDictionary;
-    public int rewardItemID;
-
     void Start()
     {
-        if (MazeGen.completPuzzle)
+        if (GameManager.Instance == null || GameManager.Instance.resultadoPendente == null)
+            return;
+
+        PuzzleResult resultado = GameManager.Instance.resultadoPendente;
+
+        // Puzzle já recompensado antes: não duplicar item
+        if (GameManager.Instance.puzzlesConcluidos.Contains(resultado.puzzleId))
         {
-            inventoryController = InventoryController.instance;
-            if (inventoryController != null)
-            {
-                CollectReward();
-                MazeGen.completPuzzle = false;
-            }
-            else
-            {
-                Debug.LogError("InventoryController.instance é nulo!");
-            }
+            GameManager.Instance.resultadoPendente = null;
+            return;
         }
-    }
 
-    //Collect Reward 
-    public void CollectReward()
-    {
-        //Search for the first empty slot
-        foreach (Transform slotTransform in inventoryController.inventoryPanel.transform)
+        if (InventoryController.instance != null && InventoryController.instance.AddItem(resultado.rewardItemID))
         {
-            Slot slot = slotTransform.GetComponent<Slot>();
-            if (slot.currentItem == null)
-            {
-                GameObject itemPrefab = itemDictionary.GetItemPrefabs(rewardItemID);
-                if (itemPrefab != null)
-                {
-                    GameObject newItem = Instantiate(itemPrefab, slot.transform);
-                    newItem.GetComponent<RectTransform>().anchoredPosition = Vector2.zero;
-                    slot.currentItem = newItem;
+            GameManager.Instance.puzzlesConcluidos.Add(resultado.puzzleId);
+            GameManager.Instance.resultadoPendente = null;
 
-                    Debug.LogWarning("Item coletado com sucesso e adicionado ao inventario com sucesso!");
-                }
-                else
-                {
-                    Debug.LogWarning("Item não encontrado no dicionario!");
-                }
-                break;
-            }
+            // Autosave logo após coletar a recompensa
+            Object.FindFirstObjectByType<SaveController>()?.SaveGame();
+            Debug.Log($"Recompensa do puzzle '{resultado.puzzleId}' coletada e jogo salvo!");
+        }
+        else
+        {
+            Debug.LogWarning("Inventário cheio ou indisponível — a recompensa permanece pendente.");
         }
     }
 }

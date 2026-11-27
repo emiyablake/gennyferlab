@@ -33,6 +33,13 @@ public class InventoryController : MonoBehaviour
             Debug.LogError("ItemDictionary não encontrado em cena!");
         }
 
+        // Garante que a página se redesenha sempre que for aberta,
+        // sem precisar editar a cena
+        if (inventoryPanel != null && inventoryPanel.GetComponent<InventoryPageRefresher>() == null)
+        {
+            inventoryPanel.AddComponent<InventoryPageRefresher>();
+        }
+
         RefreshUI();
     }
 

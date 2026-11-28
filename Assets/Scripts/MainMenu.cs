@@ -1,17 +1,16 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
 public class MainMenu : MonoBehaviour
 {
-    [Header("Opcional: botão de Continuar (fica desabilitado sem save)")]
-    public Button continueButton;
+    [Header("Opcional: botão de Continuar (fica escondido sem save)")]
+    public GameObject continueButton;
 
     void Start()
     {
         if (continueButton != null)
         {
-            continueButton.interactable = SaveController.HasSave();
+            continueButton.SetActive(SaveController.HasSave());
         }
     }
 
